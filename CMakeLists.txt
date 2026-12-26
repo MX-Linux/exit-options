@@ -171,3 +171,10 @@ set_target_properties(exit-options PROPERTIES
 install(TARGETS exit-options
     RUNTIME DESTINATION bin
 )
+
+include(CTest)
+if(BUILD_TESTING)
+    add_test(NAME layout-preferences
+        COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/tests/layout-preferences.sh" "$<TARGET_FILE:exit-options>")
+    set_tests_properties(layout-preferences PROPERTIES TIMEOUT 15)
+endif()
