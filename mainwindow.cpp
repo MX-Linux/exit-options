@@ -125,8 +125,13 @@ QString terminateActiveGraphicalSession(const QString &session)
     if (!properties.contains("Id=" + session.toUtf8()) || !properties.contains("Type=x11")) {
         return QObject::tr("Couldn't verify the current graphical session.");
     }
-    if (properties.contains("State=active")
-        && !executeCommand("loginctl", {"terminate-session", "--", session}, error)) {
+    if (properties.contains("State=closing")) {
+        return {};
+    }
+    if (!properties.contains("State=active")) {
+        return QObject::tr("Couldn't verify the current graphical session.");
+    }
+    if (!executeCommand("loginctl", {"terminate-session", "--", session}, error)) {
         return error.isEmpty() ? QObject::tr("Couldn't terminate the current session.") : error;
     }
     return {};
@@ -326,7 +331,11 @@ void MainWindow::onPushExit()
             }
             return;
         }
-        if (fluxbox && executeCommand("killall", {"fluxbox"}, error)) {
+        if (fluxbox) {
+            error = terminateActiveGraphicalSession(qEnvironmentVariable("XDG_SESSION_ID"));
+            if (!error.isEmpty()) {
+                showActionError(this, tr("Log Out"), tr("Couldn't log out of the current session."), error);
+            }
             return;
         }
     }
